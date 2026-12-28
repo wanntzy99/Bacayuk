@@ -1,0 +1,12 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    Options -Indexes
+
+    # Block hidden files (.env, .htaccess, etc.) and sensitive docs
+    <FilesMatch "^(\.|composer\.|package\.|phpunit\.|artisan|PRD\.md)">
+        Require all denied
+    </FilesMatch>
+
+    # Redirect root /bacayuk/ to /bacayuk/public/ for XAMPP localhost convenience
+    RewriteRule ^$ /bacayuk/public/ [R=302,L]
+</IfModule>
