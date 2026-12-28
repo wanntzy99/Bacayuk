@@ -19,12 +19,7 @@
                         <span class="text-[11px] text-emerald-400">Admin Panel</span>
                     </div>
                 </a>
-                @php
-                    $storefrontUrl = \App\Support\AppPort::isAdminPort(request())
-                        ? \App\Support\AppPort::customerBaseUrl(request())
-                        : route('home');
-                @endphp
-                <a href="{{ $storefrontUrl }}" @if(\App\Support\AppPort::isAdminPort(request())) target="_blank" rel="noopener" @endif class="text-xs text-stone-400 hover:text-white px-2 py-1 rounded border border-stone-700">Lihat Toko</a>
+                <a href="{{ route('admin.storefront') }}" class="text-xs text-stone-400 hover:text-white px-2 py-1 rounded border border-stone-700">Lihat Toko</a>
             </div>
 
             <nav class="p-3 space-y-1 flex-1 text-sm font-medium">
@@ -73,7 +68,8 @@
             <header class="h-16 bg-white border-b border-stone-200 px-6 flex items-center justify-between">
                 <h1 class="text-lg font-bold text-stone-900 truncate">@yield('header', 'Dashboard Admin')</h1>
                 <div class="flex items-center gap-3 text-sm">
-                    <a href="{{ $storefrontUrl }}" @if(\App\Support\AppPort::isAdminPort(request())) target="_blank" rel="noopener" @endif class="text-emerald-700 hover:underline font-medium">Buka Etalase Toko &rarr;</a>
+                    <button type="button" id="sound-toggle" class="rounded-lg border border-stone-200 px-3.5 py-2.5 font-medium"></button>
+                    <a href="{{ route('admin.storefront') }}" class="text-emerald-700 hover:underline font-medium">Buka Etalase Toko &rarr;</a>
                 </div>
             </header>
 
@@ -104,6 +100,7 @@
             </main>
         </div>
     </div>
+    @include('admin.partials.notifications')
     @stack('scripts')
 </body>
 </html>

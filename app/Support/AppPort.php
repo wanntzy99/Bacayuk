@@ -59,7 +59,7 @@ class AppPort
         $host = $request?->getHost() ?: '127.0.0.1';
         $scheme = $request?->getScheme() ?: 'http';
 
-        return "{$scheme}://{$host}:" . self::CUSTOMER_PORT;
+        return config('app.customer_url') ?: "{$scheme}://{$host}:" . self::CUSTOMER_PORT;
     }
 
     public static function adminBaseUrl(?Request $request = null): string
@@ -67,7 +67,7 @@ class AppPort
         $host = $request?->getHost() ?: '127.0.0.1';
         $scheme = $request?->getScheme() ?: 'http';
 
-        return "{$scheme}://{$host}:" . self::ADMIN_PORT;
+        return config('app.admin_url') ?: "{$scheme}://{$host}:" . self::ADMIN_PORT;
     }
 
     private static function resolvePort(?Request $request = null): int

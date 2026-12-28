@@ -86,6 +86,56 @@ Route::middleware(['port:admin', 'auth', 'role:admin'])
     ->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
+        // Data notifikasi admin (kejadian 24 jam terakhir)
+        Route::get('notifications/feed', function () {
+            $since = now()->subDay();
+            $events = collect();
+            $add = fn ($key, $title, $text, $url) => $events->push(compact('key', 'title', 'text', 'url') + ['state' => '']);
+            $rp = fn ($n) => 'Rp ' . number_format($n, 0, ',', '.');
+
+            // Satu pesanan = satu popup, hanya selama masih menunggu tindakan admin
+            $waiting = [
+                \App\Models\Order::STATUS_PENDING_PAYMENT => 'Pesanan baru',
+                \App\Models\Order::STATUS_AWAITING_VERIFICATION => 'Menunggu verifikasi pembayaran',
+            ];
+            foreach (\App\Models\Order::whereIn('status', array_keys($waiting))->oldest('updated_at')->get() as $o) {
+                $events->push([
+                    'key' => "order-{$o->id}",
+                    'state' => $o->status,
+                    'title' => $waiting[$o->status],
+                    'text' => "{$o->order_number} · {$o->recipient_name} · {$rp($o->total_amount)}",
+                    'url' => route('admin.orders.show', $o, false),
+                ]);
+            }
+            foreach (\App\Models\Order::where('completed_at', '>=', $since)->where('status', \App\Models\Order::STATUS_COMPLETED)->get() as $o) {
+                $add("done-{$o->id}", 'Pesanan selesai', "{$o->order_number} · {$o->recipient_name}", route('admin.orders.show', $o, false));
+            }
+            foreach (\App\Models\Review::with('book', 'user')->where('created_at', '>=', $since)->get() as $r) {
+                $add("review-{$r->id}", 'Ulasan baru', "{$r->user?->name} memberi {$r->rating} bintang untuk {$r->book?->title}", route('admin.books.index', [], false));
+            }
+            foreach (\App\Models\User::where('role', \App\Models\User::ROLE_CUSTOMER)->where('created_at', '>=', $since)->get() as $u) {
+                $add("member-{$u->id}", 'Member baru', $u->name, route('admin.dashboard', [], false));
+            }
+            foreach (\App\Models\Book::where('is_active', true)->where('stock', '<=', 3)->get() as $b) {
+                $add("stock-{$b->id}-{$b->stock}", 'Stok menipis', "{$b->title} · sisa {$b->stock}", route('admin.books.edit', $b, false));
+            }
+
+            return response()->json($events->values());
+        })->name('notifications.feed');
+
+        // Etalase versi admin: lihat saja, tanpa keranjang dan pesanan
+        Route::get('etalase', function (Request $request) {
+            $q = trim((string) $request->query('q'));
+
+            $books = \App\Models\Book::with('category')
+                ->when($q !== '', fn ($query) => $query->where('title', 'like', "%{$q}%"))
+                ->orderBy('title')
+                ->paginate(12)
+                ->withQueryString();
+
+            return view('admin.etalase', compact('books', 'q'));
+        })->name('storefront');
+
         Route::resource('books', AdminBookController::class)->except(['show']);
         Route::resource('categories', AdminCategoryController::class)->except(['show']);
         Route::resource('publishers', AdminPublisherController::class)->except(['show']);

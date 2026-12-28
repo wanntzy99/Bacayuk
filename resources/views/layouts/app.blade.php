@@ -11,7 +11,7 @@
     {{-- Top Promo Bar --}}
     <div class="bg-emerald-900 text-emerald-50 text-xs py-2 px-4 text-center">
         <span class="font-medium">Selamat datang di BacaYuk!</span>
-        <span class="hidden sm:inline">Gunakan kode <code class="bg-emerald-800 px-1.5 py-0.5 rounded font-semibold text-amber-300">BACAYUK10</code> untuk diskon 10% (min. belanja Rp 100.000).</span>
+        <span class="hidden sm:inline">Gunakan kode <code class="bg-emerald-800 px-1.5 py-0.5 rounded font-semibold text-amber-300">2027NEWYEAR</code> untuk diskon 60% (min. belanja Rp 100.000).</span>
     </div>
 
     {{-- Navbar --}}

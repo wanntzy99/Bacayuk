@@ -54,6 +54,13 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+
+    'port_mode' => env('APP_PORT_MODE'),
+
+    'customer_url' => env('CUSTOMER_URL'),
+
+    'admin_url' => env('ADMIN_URL'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
